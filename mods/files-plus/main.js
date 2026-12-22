@@ -231,9 +231,23 @@ class Menu {
   }
 }
 
+// The kinds offered in the New file dialog: [extension, label].
+const KINDS = [["txt", "Text"], ["json", "JSON"], ["md", "Markdown"]];
+
 class NameDialog {
+  // New file: gives the name this extension ("untitled" when empty) and selects the rest.
+  setKind(ext, cx) {
+    const name = this.text.trim(), dot = name.lastIndexOf(".");
+    const stem = dot > 0 ? name.slice(0, dot) : name || "untitled";
+    this.text = `${stem}.${ext}`; this.error = null;
+    this.input.set_value(this.text);
+    this.input.set_selected_range({ start: 0, end: stem.length });
+    this.input.focus(); cx.notify();
+  }
   constructor(cx) {
     const p = props();
+    // Opened from outside the panel (the tab bar's + menu) there is no ctx: the focused folder.
+    this.ctx = p.ctx ?? { key: key(), root: location().cwd, on: location().on ?? null, rel: "", dir: true };
     this.text = p.value ?? "";
     this.input = InputState.new({ value: this.text });
     const dot = this.text.lastIndexOf(".");
@@ -244,9 +258,9 @@ class NameDialog {
     cx.timer.after(600, () => this.input.focus());
   }
   submit(cx) {
-    const p = props(), ctx = p.ctx, name = this.text.trim();
+    const p = props(), ctx = this.ctx, name = this.text.trim();
     if (this.busy) return;
-    this.error = ops.checkName(name);
+    this.error = ctx.root ? ops.checkName(name) : "No folder to create it in";
     if (this.error) return cx.notify();
     if (p.dialog === "rename" && name === ops.base(abs(ctx))) return closeOverlay(p.overlay);
     this.busy = true; cx.notify();
@@ -256,6 +270,7 @@ class NameDialog {
         if (p.dialog === "rename") await ops.rename(abs(ctx), name, ctx.on);
         else await ops.create(target, p.dialog === "newFolder", ctx.on);
         closeOverlay(p.overlay); ops.changed(); reveal(ctx, target);
+        if (p.open) openFile(target, ctx.on);
       } catch (e) { this.error = String(e?.message ?? e); }
       finally { this.busy = false; cx.notify(); }
     });
@@ -263,13 +278,21 @@ class NameDialog {
   render(cx) {
     const t = theme(), p = props();
     const title = { rename: "Rename", newFile: "New file", newFolder: "New folder" }[p.dialog];
-    const where = p.dialog === "rename" ? ops.parent(abs(p.ctx)) : abs(p.ctx);
+    const where = p.dialog === "rename" ? ops.parent(abs(this.ctx)) : abs(this.ctx);
     return v_flex().id("fp-name").w_full().p(18).bg(t.popover).text_color(t.foreground)
       .on_key_down((e, cx) => { if (e.key === "escape") { closeOverlay(p.overlay); cx.stop_propagation(); } })
       .child(h_flex().items_center().child(div().flex_1().text_size(15).font_semibold().child(title)).child(div().text_size(11).text_color(t.dim).child("Esc")))
       .child(div().pt(4).text_size(11.5).text_color(t.dim).truncate().child(`in ${where}`))
       .child(Input.new(this.input).mt(14).h(36).px(10).rounded(9).border_1().border_color(this.error ? t.ansi1 : t.accent).bg(t.background).text_size(12.8).text_color(t.foreground))
       .when(Boolean(this.error), el => el.child(div().pt(6).text_size(11.5).text_color(t.ansi1).child(this.error)))
+      .when(p.dialog === "newFile", el => el.child(h_flex().pt(10).gap(6).items_center().text_size(11.5)
+        .children(KINDS.map(([ext, label]) => {
+          const on = this.text.trim().toLowerCase().endsWith(`.${ext}`);
+          return h_flex().id(`fp-kind-${ext}`).h(24).px(9).gap(5).flex_none().items_center().rounded(6).cursor_pointer()
+            .border_1().border_color(on ? t.accent : t.input).bg(on ? t.selected : t.popover).text_color(on ? t.foreground : t.muted)
+            .hover(s => s.text_color(t.foreground)).on_click((_e, cx) => this.setKind(ext, cx))
+            .child(label).child(div().text_color(t.dim).child(`.${ext}`));
+        }))))
       .child(h_flex().pt(18).gap(8).justify_end()
         .child(button("fp-cancel", "Cancel", false, () => closeOverlay(p.overlay)))
         .child(button("fp-save", this.busy ? "Saving…" : p.dialog === "rename" ? "Rename" : "Create", true, (_e, cx) => this.submit(cx))));

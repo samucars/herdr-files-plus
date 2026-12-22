@@ -77,7 +77,10 @@ One column on the `background` color, radius 10, a 1px `border`, base type 13px.
     the right, `in <folder>` at 11.5px `dim`, an input 36px tall, radius 9 (border `accent`,
     `ansi1` on error), the error under it in `ansi1`, then Cancel (`raised`) and
     Rename/Create (`solid`), 32px tall, radius 8. Rename preselects the name without its
-    extension.
+    extension. New file has three chips under the input, 24px tall, radius 6, 11.5px:
+    `Text .txt`, `JSON .json`, `Markdown .md`. A click gives the name that extension
+    (`untitled.md` when empty) and selects the part before it; the chip matching the
+    typed extension is on `selected` with an `accent` border.
   - Delete, 170px tall: `Move “name” to Trash?` with "You can put it back from the Trash.",
     or on another machine `Delete “name”?` with "This deletes it permanently[, with
     everything inside]. It can't be undone."; Cancel and a red (`ansi1`) Move to
@@ -138,6 +141,10 @@ One column on the `background` color, radius 10, a 1px `border`, base type 13px.
   --untracked --exclude-standard` in a repo, else `grep -rnI` without `.git` and
   `node_modules`. At most 50 hits per file and 2,000 in all. Clicking a hit opens the file's tab
   with that line selected.
+- **New file from elsewhere:** another mod can open the dialog with
+  `openOverlay({ mod: "files-plus", kind: "dialog", width: 420, props: { dialog: "newFile",
+  value: "", open: true } })`. With no `ctx` it creates in the focused pane's folder; `open`
+  opens the new file in its tab.
 - Errors from changes show as a notification (`notify`, level error) titled "Files".
 
 ## Built from

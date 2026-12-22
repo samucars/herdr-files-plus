@@ -14,6 +14,7 @@ rename, duplicate and trash; drag to move; filter by name and search inside file
   (Enter / ⇧Enter or ⌘G / ⇧⌘G to move between them, Esc back to editing). Space still gives a quick look inside the panel.
 - **Right-click menu** on files, folders and the empty area: New file, New folder, Rename,
   Duplicate, Cut, Copy, Paste, Copy path, Reveal in Finder, Move to Trash.
+- **New file** as Text, JSON or Markdown: the dialog's chips set the extension for you.
 - **Drag and drop** a row onto a folder to move it; hold **⌥** to copy. Closed folders open
   when you hover them. Drop files from Finder to copy them in.
 - **Search**: *File names* filters the whole tree, closed folders included (it respects
