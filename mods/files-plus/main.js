@@ -558,6 +558,14 @@ class FileTab {
     cx.notify();
   }
 
+  // The header's path, on the clipboard: the file's, or its folder's.
+  copyPath(folder, cx) {
+    cx.write_to_clipboard(folder ? ops.parent(this.path) : this.path);
+    const n = this.copiedN = (this.copiedN ?? 0) + 1;
+    this.copied = folder ? "folder path" : "path"; cx.notify();
+    cx.timer.after(1200, cx => { if (n === this.copiedN && !this.closed) { this.copied = null; cx.notify(); } });
+  }
+
   async close() {
     this.closed = true;
     this.find.release(); this.scroll.release();
@@ -598,7 +606,11 @@ class FileTab {
       })
       .child(h_flex().h(30).flex_none().px(12).gap(8).items_center().border_b(1).border_color(t.border).text_size(12)
         .child(iconFor(this.name, false, false))
-        .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(this.on ? `${this.on}:${this.path}` : this.path))
+        .child(div().id("fp-path").flex_1().min_w(0).truncate().cursor_pointer()
+          .text_color(this.copied ? t.accent : t.muted).hover(s => s.text_color(t.foreground))
+          .tooltip("Click to copy the path · ⌥ click for its folder")
+          .on_click((e, cx) => this.copyPath(e.modifiers?.alt, cx))
+          .child(this.copied ? `Copied ${this.copied}` : this.on ? `${this.on}:${this.path}` : this.path))
         .when(Boolean(this.conflict), el => el
           .child(div().flex_none().text_color(t.ansi1).child("Changed on disk"))
           .child(link("fp-reload", "Reload", (_e, cx) => this.reload(cx)))

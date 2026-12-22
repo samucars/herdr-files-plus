@@ -11,7 +11,8 @@ rename, duplicate and trash; drag to move; filter by name and search inside file
 - **Files open in a tab**: click a file and it opens whole in a new tab, in an editor with
   syntax colors. ⌘S saves; the tab shows `●` while there are unsaved changes. Clicking it
   again goes back to its tab. ⌘F finds text in the file with every match marked
-  (Enter / ⇧Enter or ⌘G / ⇧⌘G to move between them, Esc back to editing). Space still gives a quick look inside the panel.
+  (Enter / ⇧Enter or ⌘G / ⇧⌘G to move between them, Esc back to editing). Click the path above the
+  editor to copy it (⌥ click copies its folder). Space still gives a quick look inside the panel.
 - **Right-click menu** on files, folders and the empty area: New file, New folder, Rename,
   Duplicate, Cut, Copy, Paste, Copy path, Reveal in Finder, Move to Trash.
 - **New file** as Text, JSON or Markdown: the dialog's chips set the extension for you.

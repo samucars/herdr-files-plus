@@ -98,7 +98,8 @@ One column on the `background` color, radius 10, a 1px `border`, base type 13px.
 - **File tabs:** `tab.new {name, mod: "files-plus", props: {file, on, line}}`. The file
   (up to 1 MB, readTextFile's limit) is editable on this computer and read-only elsewhere.
   ⌘S saves with `writeTextFile` against the text it read, so a change made on disk meanwhile
-  isn't overwritten: the bar offers Reload or Overwrite. With no unsaved edits, changes on
+  isn't overwritten: the bar offers Reload or Overwrite. A click on the bar's path copies it
+  (`cx.write_to_clipboard`; ⌥ click copies its folder) and says so for a moment. With no unsaved edits, changes on
   disk are reloaded (folder watch). ⌘F focuses the find box (with the editor's selection
   in it when it's one line) and selects its text; typing selects the first match at or after
   the cursor (literal, case-insensitive, up to 10,000 matches, recounted as the text
